@@ -734,9 +734,10 @@ function weekSubjects(ds){
 }
 
 /* ---------- itens do dia ---------- */
+function lessonDays(l){ return (l.weekdays&&l.weekdays.length)?l.weekdays:[l.weekday==null?0:l.weekday]; }
 function lessonOn(l,ds){
   if(l.recur==='once') return l.date===ds;
-  if(wdIdx(parse(ds))!==l.weekday) return false;
+  if(lessonDays(l).indexOf(wdIdx(parse(ds)))<0) return false;
   if(l.from&&ds<l.from) return false;
   if((l.skip||[]).indexOf(ds)>=0) return false;
   return true;
@@ -781,7 +782,7 @@ function fieldEl(f,val){
   return {wrap:h('div',{class:'fld'},h('label',{for:id},f.label),input,extra,f.hint?h('div',{class:'hint',style:'margin:2px 0 0'},f.hint):null),input:input};
 }
 function modal(o){
-  var back=h('div',{class:'mback'}), form=h('form',{class:'modal',novalidate:true}), inputs={};
+  var back=h('div',{class:'mback'}), form=h('form',{class:'modal',novalidate:true}), inputs={}, wraps={};
   function close(){ back.remove(); document.removeEventListener('keydown',onKey); }
   function onKey(e){ if(e.key==='Escape') close(); }
   document.addEventListener('keydown',onKey);
@@ -790,10 +791,14 @@ function modal(o){
   if(o.intro) form.appendChild(h('p',{class:'hint'},o.intro));
   var pair=null;
   o.fields.forEach(function(f){
-    var r=fieldEl(f,o.values?o.values[f.k]:undefined); inputs[f.k]=r.input;
+    var r=fieldEl(f,o.values?o.values[f.k]:undefined); inputs[f.k]=r.input; wraps[f.k]=r.wrap;
     if(f.half){ if(!pair){pair=h('div',{class:'two'});form.appendChild(pair);} pair.appendChild(r.wrap); if(pair.children.length===2) pair=null; }
     else { pair=null; form.appendChild(r.wrap); }
   });
+  function vis(f){ return !f.showIf||inputs[f.showIf[0]].value===f.showIf[1]; }
+  function applyVis(){ o.fields.forEach(function(f){ if(f.showIf) wraps[f.k].style.display=vis(f)?'':'none'; }); }
+  o.fields.forEach(function(f){ if(f.showIf) inputs[f.showIf[0]].addEventListener('change',applyVis); });
+  applyVis();
   var err=h('div',{class:'err'}), bar=h('div',{class:'mbar'});
   (o.extra||[]).forEach(function(x){
     var armed=false, b=h('button',{type:'button',class:'btn ghost sm'+(x.danger?' danger':'')},x.label);
@@ -811,6 +816,7 @@ function modal(o){
     e.preventDefault(); var v={};
     for(var i=0;i<o.fields.length;i++){
       var f=o.fields[i], inp=inputs[f.k], x;
+      if(!vis(f)){ v[f.k]=o.values&&o.values[f.k]!==undefined?o.values[f.k]:''; continue; }
       if(f.type==='days') x=[].slice.call(inp.querySelectorAll('input:checked')).map(function(c){return +c.value;});
       else x=inp.value.trim();
       if(f.req&&(x===''||(Array.isArray(x)&&!x.length))){ err.textContent='Preencha: '+f.label; return; }
@@ -865,7 +871,7 @@ function openDpe(ds){
 var NIVEIS=['A1','A2','B1','B2','C1','C2','Kids','Teens'];
 function editLesson(l,pre){
   var isNew=!l; pre=pre||{};
-  l=l||{id:uid(),student:'',kind:'fixo',perWeek:'2',level:'',book:'',track:'',recur:'weekly',weekday:pre.weekday!=null?pre.weekday:0,date:pre.date||todayStr(),start:pre.start||'18:00',end:pre.end||'19:00',notes:''};
+  l=l||{id:uid(),student:'',kind:'fixo',perWeek:'2',level:'',book:'',track:'',recur:'weekly',weekdays:[pre.weekday!=null?pre.weekday:0],date:pre.date||todayStr(),start:pre.start||'18:00',end:pre.end||'19:00',notes:''};
   var extra=[];
   if(!isNew){
     if(l.recur==='weekly'&&pre.ds) extra.push({label:'Cancelar só em '+fmtDM(pre.ds),fn:function(){ l.skip=(l.skip||[]).concat(pre.ds); save(); render(); }});
@@ -873,7 +879,7 @@ function editLesson(l,pre){
     if(pre.ds){ var k='l:'+l.id+'@'+pre.ds; extra.unshift({label:S.done[k]?'Desmarcar como dada':'Marcar como dada',fn:function(){ toggleDone(k); }}); }
   }
   modal({title:isNew?'Nova aula de inglês':'Editar aula',
-    values:l,
+    values:Object.assign({},l,{weekdays:lessonDays(l)}),
     fields:[
       {k:'student',label:'Aluno(a)',req:true},
       {k:'kind',label:'Tipo de aluno',type:'select',options:[['fixo','Fixo (horário combinado comigo)'],['variavel','Variável (assinante da plataforma)']],half:true},
@@ -882,8 +888,8 @@ function editLesson(l,pre){
       {k:'book',label:'Livro',half:true,ph:'Ex.: Headway 5th ed.'},
       {k:'track',label:'Trilha / unidade',ph:'Ex.: Business, Unit 4'},
       {k:'recur',label:'Repetição',type:'select',options:[['weekly','Toda semana'],['once','Só uma vez']],half:true},
-      {k:'weekday',label:'Dia (se semanal)',type:'select',options:DIAS.map(function(n,i){return [i,n];}),half:true},
-      {k:'date',label:'Data (se for uma vez só)',type:'date'},
+      {k:'weekdays',label:'Dias da semana desta aula',type:'days',showIf:['recur','weekly'],hint:'Marque todos os dias do aluno: as aulas aparecem sozinhas no calendário, no mesmo horário.'},
+      {k:'date',label:'Data da aula',type:'date',showIf:['recur','once']},
       {k:'start',label:'Início',type:'time',req:true,half:true},
       {k:'end',label:'Fim',type:'time',req:true,half:true},
       {k:'notes',label:'Anotações',type:'textarea'}
@@ -891,7 +897,8 @@ function editLesson(l,pre){
     onSave:function(v){
       if(toMin(v.end)<=toMin(v.start)) return false;
       if(v.recur==='once'&&!v.date) return false;
-      Object.assign(l,{student:v.student,kind:v.kind,perWeek:v.perWeek,level:v.level,book:v.book,track:v.track,recur:v.recur,weekday:+v.weekday,date:v.date,start:v.start,end:v.end,notes:v.notes});
+      if(v.recur==='weekly'&&!(v.weekdays&&v.weekdays.length)) return false;
+      Object.assign(l,{student:v.student,kind:v.kind,perWeek:v.perWeek,level:v.level,book:v.book,track:v.track,recur:v.recur,weekdays:v.weekdays||[],weekday:(v.weekdays&&v.weekdays.length)?v.weekdays[0]:0,date:v.date,start:v.start,end:v.end,notes:v.notes});
       if(isNew&&l.recur==='weekly'&&!l.from) l.from=todayStr();
       if(isNew) S.lessons.push(l); save(); render();
     }});
@@ -1201,10 +1208,10 @@ function viewAulas(){
     h('button',{class:'btn primary',onclick:function(){editLesson(null,{});}},'+ Nova aula'),
     h('button',{class:'btn',onclick:function(){editEvent(null);}},'+ Novo evento')));
   var win=S.tpl.filter(function(b){return b.cat==='janela';})[0];
-  root.appendChild(h('p',{class:'sub',style:'margin:8px 0 18px'},'Suas janelas de aula são das 12h às 14h e das 18h às 22h. Alunos fixos (verde-azulado) têm horário repetido; alunos variáveis (roxo) marcam pela plataforma, então cadastre cada aula como "Só uma vez".'));
+  root.appendChild(h('p',{class:'sub',style:'margin:8px 0 18px'},'Suas janelas de aula são das 12h às 14h e das 18h às 22h. Alunos fixos (verde-azulado) têm horário repetido; alunos variáveis (roxo) marcam pela plataforma, então cadastre cada aula como "Só uma vez". Para aluno fixo, escolha "Toda semana" e marque todos os dias dele: basta cadastrar uma vez.'));
   var card=h('div',{class:'card'},h('h3',null,'Aulas cadastradas'));
   var ls=S.lessons.slice().sort(function(a,b){
-    var da=a.recur==='once'?100:a.weekday, db=b.recur==='once'?100:b.weekday;
+    var da=a.recur==='once'?100:Math.min.apply(null,lessonDays(a)), db=b.recur==='once'?100:Math.min.apply(null,lessonDays(b));
     return da-db||toMin(a.start)-toMin(b.start);
   });
   if(!ls.length) card.appendChild(h('div',{class:'empty'},'Ainda sem aulas. Toque em "+ Nova aula" ou clique numa faixa tracejada na Semana.'));
@@ -1213,11 +1220,11 @@ function viewAulas(){
     var body=h('tbody');
     ls.forEach(function(l){
       body.appendChild(h('tr',{class:'clk',onclick:function(){editLesson(l,{});}},
-        h('td',null,l.recur==='once'?fmtDMY(l.date):DIAS[l.weekday]),
+        h('td',null,l.recur==='once'?fmtDMY(l.date):lessonDays(l).slice().sort().map(function(i){return DIAS[i].slice(0,3);}).join(' e ')),
         h('td',null,l.start+'–'+l.end),h('td',null,h('b',null,l.student)),h('td',null,h('span',{class:'pill',style:'--c:'+(l.kind==='variavel'?CAT.aulaVar.bg:CAT.aula.bg)},l.kind==='variavel'?'Variável':'Fixo'),' ',h('span',{class:'cdn'},(l.perWeek||'')?l.perWeek+'x/sem':'')),h('td',null,l.level||'—'),h('td',null,l.book||'—'),h('td',null,l.track||'—')));
     });
     tb.appendChild(body); card.appendChild(h('div',{class:'tw'},tb));
-    var wk=ls.filter(function(l){return l.recur!=='once';}).reduce(function(s,l){return s+(toMin(l.end)-toMin(l.start));},0);
+    var wk=ls.filter(function(l){return l.recur!=='once';}).reduce(function(s,l){return s+(toMin(l.end)-toMin(l.start))*lessonDays(l).length;},0);
     card.appendChild(h('div',{class:'sub',style:'margin-top:10px'},'Carga semanal recorrente: '+(wk/60).toFixed(1).replace('.',',')+' h · '+ls.length+(ls.length===1?' aula':' aulas')));
   }
   root.appendChild(card);
