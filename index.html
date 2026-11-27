@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meu painel</title>
+<style>
+:root{
+  --bg:#f6f3ee;--card:#fffdf9;--ink:#2b2622;--mut:#7a7167;--line:#e7e1d7;--soft:#efe9df;
+  --acc:#3d4020;--acc2:#8e2a33;--teal:#2f6f73;--ok:#2e7d4f;--warn:#b7791f;--bad:#b3402f;
+  --shadow:0 1px 2px rgba(60,45,30,.05),0 6px 20px rgba(60,45,30,.05);
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#1b1917;--card:#252220;--ink:#efe9e1;--mut:#a39a8e;--line:#39342e;--soft:#2e2a26;--shadow:none}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;font-weight:600}
+a{color:var(--teal)}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.brand{font-family:var(--serif);font-size:19px;letter-spacing:.2px;white-space:nowrap}
+.brand i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc2);margin-right:8px}
+#tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+#tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:8px 13px;border-radius:999px;color:var(--mut);cursor:pointer;white-space:nowrap;font-size:14px}
+.tab:hover{color:var(--ink);background:var(--soft)}
+.tab.on{background:var(--ink);color:var(--bg)}
+.tab .bdg{display:inline-block;min-width:17px;padding:0 5px;margin-left:6px;border-radius:9px;background:var(--acc2);color:#fff;font-size:11px;line-height:17px;text-align:center}
+#sv{font-size:12px;color:var(--mut);white-space:nowrap}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:10px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:var(--mut)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:13px;border-radius:8px}
+.icon{border:1px solid var(--line);background:var(--card);width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:16px;line-height:1}
+.title{font-family:var(--serif);font-size:28px;line-height:1.2}
+.sub{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.card h3{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);font-weight:600;margin-bottom:12px}
+.grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px;align-items:start}
+.stack{display:grid;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.title{font-size:23px}}
+/* dpe card */
+.dpe{background:var(--acc);color:#f3f1e4;border:0}
+.dpe h3{color:#cfd1b0}
+.dpe .big{font-family:var(--serif);font-size:32px;line-height:1.15;margin:2px 0 4px}
+.dpe .when{color:#cfd1b0;font-size:14px}
+.dpe .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25);color:#fff}
+.dpe .btn.on{background:#f3f1e4;color:var(--acc);border-color:#f3f1e4}
+.dpe input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:7px 10px;color:#fff;width:100%}
+.dpe input::placeholder{color:#b6b998}
+.cd{display:flex;gap:22px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.18)}
+.cd b{display:block;font-family:var(--serif);font-size:24px;font-weight:600}
+.cd span{font-size:12px;color:#cfd1b0}
+/* agenda */
+.ag{display:grid;gap:7px}
+.ai{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--soft);border-left:5px solid var(--c,#999);cursor:pointer}
+.ai:hover{filter:brightness(.97)}
+.ai .tm{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ai .tt{font-weight:600;font-size:14.5px}
+.ai .ss{font-size:12.5px;color:var(--mut)}
+.ai.done .tt{text-decoration:line-through;opacity:.55}
+.ai.win{background:transparent;border:1px dashed var(--teal);border-left:5px solid var(--teal)}
+.ai input[type=checkbox]{width:19px;height:19px;accent-color:var(--acc)}
+.empty{color:var(--mut);font-size:14px;padding:6px 2px}
+/* lists */
+.li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.li:first-of-type{border-top:0}
+.li .d{width:46px;font-variant-numeric:tabular-nums;color:var(--mut);font-size:13px}
+.li .t{flex:1;font-size:14px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;color:#fff;background:var(--c,#777);white-space:nowrap}
+.pill.out{background:transparent;color:var(--c);border:1px solid var(--c)}
+.cdn{font-size:12.5px;color:var(--mut)}
+.cdn.urgent{color:var(--bad);font-weight:600}.cdn.soon{color:var(--warn);font-weight:600}.cdn.past{opacity:.6}
+/* week */
+.wscroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.wgrid{display:grid;grid-template-columns:46px repeat(7,minmax(118px,1fr));min-width:900px}
+.wh{position:sticky;top:0;padding:9px 8px 8px;border-bottom:1px solid var(--line);background:var(--card);text-align:left;cursor:pointer;z-index:3}
+.wh b{display:block;font-size:13px}.wh span{font-size:12px;color:var(--mut)}
+.wh.today b,.wh.today span{color:var(--acc2)}
+.wh .ad{display:block;margin-top:3px;font-size:11px;background:var(--acc2);color:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtime{position:relative;border-right:1px solid var(--line)}
+.wtime i{position:absolute;right:6px;font-style:normal;font-size:10.5px;color:var(--mut);transform:translateY(-6px)}
+.wcol{position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 44px}
+.wcol.today{background-color:color-mix(in srgb,var(--acc2) 4%,transparent)}
+.blk{position:absolute;border-radius:8px;padding:3px 6px;overflow:hidden;font-size:11.5px;line-height:1.25;cursor:pointer;border:1px solid rgba(0,0,0,.06)}
+.blk .bt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .bs{opacity:.85;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk.win{background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--teal) 10%,transparent) 7px 14px)!important;border:1px dashed var(--teal);color:var(--teal)!important}
+.blk.done{opacity:.5}
+.now{position:absolute;left:0;right:0;height:0;border-top:2px solid var(--acc2);z-index:2;pointer-events:none}
+.now:before{content:"";position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}
+.leg{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0;font-size:12px;color:var(--mut)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.clk{cursor:pointer}tr.clk:hover td{background:var(--soft)}
+.tw{overflow-x:auto}
+/* feed */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--mut)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip em{font-style:normal;opacity:.7;margin-left:5px}
+.feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+.fc{display:flex;flex-direction:column;gap:9px}
+.fc.old{opacity:.62}
+.fc h4{margin:0;font-family:var(--serif);font-size:19px;line-height:1.25;font-weight:600}
+.fc .sb{color:var(--mut);font-size:14px;margin-top:-4px}
+.fc .top2{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px;margin:2px 0}
+.meta dt{color:var(--mut)}.meta dd{margin:0}
+.crit{display:flex;gap:6px;flex-wrap:wrap}
+.cr{font-size:12px;border-radius:8px;padding:3px 8px;background:var(--soft);color:var(--mut)}
+.cr.y{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.cr.n{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.nt{font-size:13.5px;color:var(--ink);opacity:.9}
+.fcf{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.fcf input[type=text]{flex:1;min-width:120px;border:1px solid var(--line);background:transparent;border-radius:8px;padding:5px 9px;font-size:13px}
+.star{font-size:17px;line-height:1;background:none;border:0;cursor:pointer;color:var(--mut)}.star.on{color:#d79a14}
+.novo{background:var(--acc2)}
+.note{font-size:13px;color:var(--mut);margin:0 0 8px}
+.sw{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);cursor:pointer}
+/* modal */
+.mback{position:fixed;inset:0;background:rgba(20,15,10,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:6vh 14px;overflow:auto}
+.modal{background:var(--card);border-radius:18px;padding:22px;width:100%;max-width:480px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{font-family:var(--serif);font-size:21px;margin-bottom:12px;font-weight:600}
+.fld{display:grid;gap:4px;margin-bottom:11px}
+.fld label{font-size:12.5px;color:var(--mut)}
+.fld input,.fld select,.fld textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid color-mix(in srgb,var(--teal) 50%,transparent);outline-offset:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.days{display:flex;gap:5px;flex-wrap:wrap}
+.daychip{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer;background:var(--bg)}
+.mbar{display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.err{color:var(--bad);font-size:13px;min-height:4px}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+textarea.code{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;width:100%;min-height:130px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;align-items:start}
+.banner{background:color-mix(in srgb,var(--warn) 14%,transparent);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);color:var(--ink);padding:9px 14px;border-radius:12px;font-size:13.5px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><i></i>Meu painel</div>
+  <nav id="tabs"></nav>
+  <div id="sv"></div>
+</div></header>
+<main id="view"></main>
+
+<script type="application/json" id="feeds-embedded">{
+  "updated": "2026-11-27",
+  "concursos": [
+    {
+      "id": "pp-pe-2026",
+      "titulo": "Polícia Penal de Pernambuco",
+      "cargo": "Policial Penal",
+      "status": "aberto",
+      "nivel": "Superior (qualquer área)",
+      "vagas": "700",
+      "salario": "R$ 5.667,92",
+      "banca": "Cebraspe",
+      "inicio": "2026-11-12",
+      "prazo": "2027-01-04",
+      "prazo_label": "Inscrições até",
+      "prova": "2027-03-21",
+      "taf": "Confirmar no edital (data do TAF não localizada)",
+      "local": "PE",
+      "tags": ["policial", "superior"],
+      "link": "https://www.direcaoconcursos.com.br/noticias/concurso-policia-penal-pe-inscricoes-abertas-2",
+      "fonte": "Direção Concursos",
+      "nota": "Taxa de R$ 250, com pagamento permitido até 06/01/2027. Exige graduação em qualquer área, então a sua em RI atende. Prova objetiva e discursiva em 21/03/2027.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "pc-pe-2026",
+      "titulo": "Polícia Civil de Pernambuco",
+      "cargo": "Cargos a confirmar no edital",
+      "status": "aberto",
+      "banca": "Cebraspe",
+      "prazo": "2026-12-16",
+      "prazo_label": "Inscrições até",
+      "taf": "Confirmar no edital",
+      "local": "PE",
+      "tags": ["policial"],
+      "link": "https://www.diariodepernambuco.com.br/vida-urbana/2026/11/11728269-pernambuco-lanca-concurso-para-policia-penal-com-700-vagas.html",
+      "fonte": "Diario de Pernambuco",
+      "nota": "A matéria cita apenas que as inscrições da Polícia Civil seguem abertas até 16/12 no site do Cebraspe. Cargos, escolaridade e etapas ainda não conferidos: abra o edital antes de decidir.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "anpd-2026",
+      "titulo": "ANPD · Agência Nacional de Proteção de Dados",
+      "cargo": "Especialista em Regulação de Proteção de Dados",
+      "status": "em-breve",
+      "nivel": "Superior",
+      "vagas": "50 imediatas (autorizadas)",
+      "salario": "R$ 17.726,42",
+      "banca": "Cebraspe (já definida)",
+      "prazo": "2026-12-18",
+      "prazo_label": "Edital previsto até",
+      "local": "Nacional (sede em Brasília)",
+      "tags": ["federal", "superior", "regulação"],
+      "link": "https://folha.qconcursos.com/n/concurso-anpd-cebraspe-2026",
+      "fonte": "Qconcursos Folha Dirigida (16/11/2026)",
+      "nota": "Autorizado pela Portaria MGI nº 5.092, de 24/06/2026. O edital precisa sair em até 6 meses (até dezembro de 2026) ou a autorização cai. É o concurso mais próximo de abrir entre os que você citou.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "abin",
+      "titulo": "ABIN · Agência Brasileira de Inteligência",
+      "cargo": "Oficial de Inteligência e Oficial Técnico de Inteligência",
+      "status": "previsto",
+      "nivel": "Superior",
+      "vagas": "301 solicitadas (205 + 96), sem autorização",
+      "salario": "Cerca de R$ 17,7 mil a R$ 19,1 mil",
+      "banca": "A definir",
+      "local": "Nacional",
+      "tags": ["federal", "superior", "inteligência"],
+      "link": "https://folha.qconcursos.com/n/concurso-abin-2026-mgi-nega-pedido-autorizacao",
+      "fonte": "Qconcursos Folha Dirigida (10/07/2026)",
+      "nota": "O MGI negou o pedido em julho/2026 por limitação orçamentária e nada mudou até 09/11. Sem edital, sem banca e sem data. Segue no radar.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "prf-adm",
+      "titulo": "PRF · Agente Administrativo",
+      "cargo": "Agente Administrativo",
+      "status": "previsto",
+      "nivel": "Médio",
+      "vagas": "264 solicitadas, aguardando autorização",
+      "salario": "Cerca de R$ 7,2 mil",
+      "banca": "A definir",
+      "local": "Nacional",
+      "tags": ["federal", "médio", "administrativo"],
+      "link": "https://folha.qconcursos.com/n/concurso-prf-administrativo-ministra-fala-sobre-edital-em-2027",
+      "fonte": "Qconcursos Folha Dirigida",
+      "nota": "Cargo administrativo de nível médio com bom salário, sem concurso desde 2014. A ministra da Gestão sinalizou novo concurso da PRF em 2027, mas ainda não há autorização formal.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "prf-2027",
+      "titulo": "PRF · Polícia Rodoviária Federal",
+      "cargo": "Policial Rodoviário Federal",
+      "status": "previsto",
+      "nivel": "Superior (qualquer área)",
+      "vagas": "A definir",
+      "salario": "R$ 12.862,33",
+      "banca": "A definir",
+      "taf": "Esperado (data só sai com o edital)",
+      "local": "Nacional",
+      "tags": ["federal", "policial", "superior"],
+      "link": "https://folha.qconcursos.com/n/concurso-prf-2027-esther-dweck-preve-autorizacao",
+      "fonte": "Qconcursos Folha Dirigida (12/11/2026)",
+      "nota": "Autorização prevista pela ministra para janeiro de 2027. Ainda sem banca nem edital. Quando sair, o cronograma do TAF vai aparecer aqui.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "ppf-2027",
+      "titulo": "Polícia Penal Federal",
+      "cargo": "Policial Penal Federal",
+      "status": "previsto",
+      "vagas": "A definir",
+      "banca": "A definir",
+      "taf": "Esperado (data só sai com o edital)",
+      "local": "Nacional",
+      "tags": ["federal", "policial"],
+      "link": "https://www.novaconcursos.com.br/portal/?p=318374",
+      "fonte": "Nova Concursos (13/11/2026)",
+      "nota": "A Senappen estima publicar o edital até maio de 2027, se for autorizado. Autorização ainda não existe.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "pf-adm",
+      "titulo": "Polícia Federal · área Administrativa (PEC/PF)",
+      "cargo": "A definir",
+      "status": "previsto",
+      "vagas": "A definir",
+      "banca": "A definir",
+      "local": "Nacional",
+      "tags": ["federal", "administrativo"],
+      "link": "https://folha.qconcursos.com/n/concurso-pf-2026-excedentes-novo-edital",
+      "fonte": "Qconcursos Folha Dirigida (15/09/2026)",
+      "nota": "Está entre as prioridades da PF para 2027, mas isso não é autorização. A corporação também quer aproveitar excedentes do concurso anterior.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "inss",
+      "titulo": "INSS · Técnico do Seguro Social",
+      "cargo": "Técnico do Seguro Social",
+      "status": "previsto",
+      "nivel": "Médio",
+      "vagas": "Cerca de 7.000 (pedido total de 8.500)",
+      "salario": "Entre R$ 6.655 e R$ 7,2 mil (fontes divergem)",
+      "banca": "A definir",
+      "local": "Nacional",
+      "tags": ["federal", "médio", "administrativo"],
+      "link": "https://www.direcaoconcursos.com.br/noticias/concursos-federais-prf-policia-penal-inss-2027",
+      "fonte": "Direção Concursos",
+      "nota": "Pedido em análise. Sem autorização publicada, banca ou data de edital.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "crq-pb",
+      "titulo": "CRQ-PB · Conselho Regional de Química",
+      "cargo": "Assistente Administrativo e Agente Fiscal",
+      "status": "verificar",
+      "nivel": "Médio / técnico",
+      "banca": "Quadrix",
+      "local": "João Pessoa e Campina Grande (PB)",
+      "tags": ["paraíba", "médio", "administrativo"],
+      "link": "https://blog.grancursosonline.com.br/?p=79459993",
+      "fonte": "Gran Cursos Online",
+      "nota": "Achei a notícia sem as datas de inscrição. Confirme se o edital já saiu e o prazo antes de contar com ele.",
+      "adicionado": "2026-11-27"
+    }
+  ],
+  "mestrados": [
+    {
+      "id": "n-ufsm",
+      "tipo": "nacional",
+      "titulo": "UFSM · Mestrado em Relações Internacionais",
+      "cargo": "Ingresso 2027/1",
+      "status": "verificar",
+      "link": "https://www.ufsm.br/cursos/pos-graduacao/santa-maria/ppgri/2026/09/24/ppgri-abre-processo-seletivo-para-mestrado-em-relacoes-internacionais-ingresso-2027-1",
+      "fonte": "Site do PPGRI/UFSM (24/09/2026)",
+      "nota": "Seleção aberta em 24/09/2026. Não localizei o prazo final: confira no edital, pode já ter encerrado.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-ufu",
+      "tipo": "nacional",
+      "titulo": "UFU · Mestrado em Relações Internacionais",
+      "cargo": "Edital PPGRI/IERI nº 1/2026, turma 2027/1",
+      "status": "verificar",
+      "link": "https://ppgri.ieri.ufu.br/sites/ppgri.ieri.ufu.br/files//media/document//sei_7536085_edital_1.pdf",
+      "fonte": "Edital oficial (publicado em 29/07/2026)",
+      "nota": "Edital de julho/2026. O prazo não foi extraído: confira no PDF se ainda há etapa em andamento.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-ufrgs",
+      "tipo": "nacional",
+      "titulo": "UFRGS · Mestrado em Estudos Estratégicos Internacionais",
+      "cargo": "Edital de seleção 2027",
+      "status": "verificar",
+      "link": "https://www.ufrgs.br/ppgeei/wp-content/uploads/2026/08/edital_de_mestrado-2027.pdf",
+      "fonte": "Edital oficial (ago/2026)",
+      "nota": "Programa com foco em temas estratégicos do Sul Global. Prazos não extraídos: confira no edital.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-ufg",
+      "tipo": "nacional",
+      "titulo": "UFG · Mestrado em Ciência Política e Relações Internacionais",
+      "cargo": "Edital nº 002/2026 (turma 2027)",
+      "status": "verificar",
+      "link": "https://files.cercomp.ufg.br/weby/up/339/o/Edital_PPGCPRI_turma_2027_MD_-_Revisado_PRPG_%281%29.pdf",
+      "fonte": "Edital oficial",
+      "nota": "O título do documento cita \"turma 2026\" enquanto o arquivo diz 2027. Confirme o ano e o prazo antes de se planejar.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-usp",
+      "tipo": "nacional",
+      "titulo": "USP · Mestrado em Relações Internacionais (IRI)",
+      "cargo": "Até 15 vagas, ingresso 2027",
+      "status": "encerrado",
+      "prazo": "2026-08-07",
+      "prazo_label": "Inscrições terminaram em",
+      "link": "https://www.fuvest.br/iriusp/",
+      "fonte": "Fuvest",
+      "nota": "Taxa de R$ 219 e prova de proficiência em inglês própria da USP. O próximo ciclo deve abrir por volta de julho de 2027.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-ufpb",
+      "tipo": "nacional",
+      "titulo": "UFPB · PPGCPRI e PGPCI",
+      "cargo": "Ciência Política e RI / Gestão Pública e Cooperação Internacional",
+      "status": "previsto",
+      "link": "https://www.ufpb.br/pos/ppgcpri",
+      "fonte": "Site da pós-graduação da UFPB",
+      "nota": "Não localizei edital de mestrado em aberto. Os que apareceram eram de pós-doutorado (PPGCPRI) e de 2022 (PGPCI). Estou de olho no próximo.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-uepb",
+      "tipo": "nacional",
+      "titulo": "UEPB · Mestrado em Relações Internacionais",
+      "cargo": "Edital regular",
+      "status": "previsto",
+      "link": "https://pos-graduacao.uepb.edu.br/ppgri/processo-seletivo-de-discente-do-ppgri-2026/",
+      "fonte": "Site do PPGRI/UEPB",
+      "nota": "O único edital que encontrei era a seleção para refugiados e apátridas (prazo 13/10/2026). Falta o edital regular.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "n-ufrj-ppdh",
+      "tipo": "nacional",
+      "titulo": "UFRJ · Mestrado em Políticas Públicas em Direitos Humanos (PPDH)",
+      "cargo": "Próximo ciclo",
+      "status": "previsto",
+      "link": "https://ppdh.nepp-dh.ufrj.br/",
+      "fonte": "Site do PPDH/UFRJ",
+      "nota": "No ciclo anterior as inscrições foram de 10/07 a 18/08/2025. Tem tudo a ver com direitos humanos e políticas públicas. Aguardando o edital da próxima turma.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "e-ifpb-gp",
+      "tipo": "especializacao",
+      "titulo": "IFPB · Especialização em Gestão Pública (EaD)",
+      "cargo": "Edital nº 19/2026 · 150 vagas · 5 polos",
+      "status": "encerrado",
+      "prazo": "2026-11-16",
+      "prazo_label": "Inscrições terminaram em",
+      "link": "https://www.pebsp.com/?p=52180",
+      "fonte": "PEBSP",
+      "nota": "Sem taxa e sem prova (classificação pelo CRE do histórico). Aulas previstas para 14/12/2026. Fique atenta à próxima chamada.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "e-ifpb-ept",
+      "tipo": "especializacao",
+      "titulo": "IFPB · Especialização em Gestão na Educação Profissional e Tecnológica (EaD)",
+      "cargo": "Edital nº 18/2026 · 240 vagas · 8 polos",
+      "status": "encerrado",
+      "prazo": "2026-11-16",
+      "prazo_label": "Inscrições terminaram em",
+      "link": "https://www.pebsp.com/?p=52324",
+      "fonte": "PEBSP",
+      "nota": "Gratuita e sem taxa de inscrição. Já encerrou.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "e-monitor",
+      "tipo": "especializacao",
+      "titulo": "Radar de especializações gratuitas (IFs e universidades)",
+      "cargo": "IFPB, IFRN, UFRRJ, UFSCar e outros",
+      "status": "previsto",
+      "link": "https://www.pebsp.com/",
+      "fonte": "PEBSP",
+      "nota": "Em 27/11/2026 não achei nenhuma especialização gratuita aberta e adequada ao seu perfil. Os editais costumam sair em lotes (abril a junho e outubro a novembro). Vou listar aqui assim que surgir algo.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-mapp",
+      "tipo": "internacional",
+      "titulo": "Mundus MAPP · Erasmus Mundus em Políticas Públicas",
+      "cargo": "Turma 2027–2029 · trilha CEU–IBEI que você escolheu",
+      "status": "inscrita",
+      "pais": "Áustria / Espanha (consórcio europeu)",
+      "prazo": "2026-12-01",
+      "prazo_label": "Prazo final da bolsa",
+      "criterios": { "semTaxa": true, "bolsa100": true, "auxilio": null, "duolingo": true },
+      "beneficio": "Bolsa Erasmus Mundus integral; o seguro-saúde está incluso. O valor do auxílio mensal não apareceu na fonte: confirme no site oficial.",
+      "teste": "Duolingo 130 ou mais, feito nos últimos 2 anos. Trilhas na Holanda (ISS) podem pedir outro teste.",
+      "link": "https://www.scholarshipscentral.com/blog/mundus-mapp-scholarship",
+      "fonte": "Scholarships Central",
+      "nota": "Você já enviou. O prazo de 01/12 é o da bolsa, então vale conferir se o painel do candidato mostra tudo completo.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-emmir",
+      "tipo": "internacional",
+      "titulo": "EMMIR · Migração e Relações Interculturais (Erasmus Mundus)",
+      "cargo": "Turma 2027–2029 · Europa, África e Ásia",
+      "status": "aberto",
+      "pais": "Alemanha (Oldenburg) e consórcio",
+      "prazo": "2026-12-20",
+      "prazo_label": "Candidatura até (23h59 CET)",
+      "criterios": { "semTaxa": null, "bolsa100": true, "auxilio": null, "duolingo": null },
+      "beneficio": "Descrito como bolsa integral financiada pela UE (Erasmus+). Confirme o valor do auxílio mensal.",
+      "teste": "Falta confirmar se o Duolingo é aceito. Na fonte, o teste exigido é detalhado em seção própria.",
+      "link": "https://www.scholarshipscentral.com/blog/emmir-erasmus-mundus-scholarship",
+      "fonte": "Scholarships Central",
+      "nota": "Você está montando essa candidatura. Faltam 23 dias. Confirme taxa e teste de inglês no site oficial do programa.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-euroculture",
+      "tipo": "internacional",
+      "titulo": "Euroculture · Erasmus Mundus",
+      "cargo": "Turma 2027–2029 · política, sociedade e Europa",
+      "status": "aberto",
+      "pais": "Consórcio europeu",
+      "inicio": "2026-10-15",
+      "prazo": "2027-01-15",
+      "prazo_label": "Prazo para bolsa Erasmus Mundus",
+      "criterios": { "semTaxa": null, "bolsa100": null, "auxilio": null, "duolingo": null },
+      "beneficio": "Bolsa Erasmus Mundus para a consideração até 15/01/2027. Termos exatos de valor e taxa não conferidos.",
+      "teste": "A fonte cita IELTS com possível isenção por estudo em inglês. Duolingo: confirmar.",
+      "link": "https://www.scholarshipscentral.com/blog/euroculture-erasmus-mundus-scholarship",
+      "fonte": "Scholarships Central",
+      "nota": "Boa opção para ter um terceiro plano depois de MAPP e EMMIR. Confira no site oficial se tem taxa de candidatura.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-turkiye",
+      "tipo": "internacional",
+      "titulo": "Türkiye Bursları · Bolsa do governo turco",
+      "cargo": "Mestrado · ingresso 2027",
+      "status": "em-breve",
+      "pais": "Turquia",
+      "inicio": "2027-01-10",
+      "prazo": "2027-02-20",
+      "prazo_label": "Inscrições até",
+      "criterios": { "semTaxa": true, "bolsa100": true, "auxilio": true, "duolingo": null },
+      "beneficio": "Mensalidade coberta, auxílio mensal, alojamento, seguro-saúde, passagem de ida e volta e um ano de curso de turco. O valor mensal para mestrado varia por fonte (de 6.500 a 9.500 TL).",
+      "teste": "Falta confirmar se o Duolingo vale. A aceitação costuma depender da universidade de destino.",
+      "link": "https://guides.scholarshipunion.com/turkiye-burslari/index.html",
+      "fonte": "ScholarshipUnion (datas pelo calendário padrão do YTB)",
+      "nota": "Cumpre seus três critérios de dinheiro. O calendário de 2027 ainda não foi oficializado: confirme no site do YTB perto de janeiro.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-opendoors",
+      "tipo": "internacional",
+      "titulo": "Open Doors · Rússia",
+      "cargo": "Mestrado · competição on-line",
+      "status": "inscrita",
+      "pais": "Rússia",
+      "prazo": "2026-12-21",
+      "prazo_label": "Resultado de bacharelado e mestrado",
+      "criterios": { "semTaxa": true, "bolsa100": true, "auxilio": null, "duolingo": null },
+      "beneficio": "Mensalidade gratuita e auxílio mensal que varia por universidade. Passagem, alimentação e hospedagem seguem por conta do aluno, segundo o site oficial.",
+      "teste": "A competição é em inglês ou russo. Teste de proficiência exigido na admissão: confirmar.",
+      "link": "https://www.scholarshipscentral.com/scholarships/open-doors-scholarship-2027",
+      "fonte": "Scholarships Central (baseado no site oficial)",
+      "nota": "Inscrição encerrou em 01/11/2026 e você participou. O resultado do mestrado sai em 21/12/2026. Atenção: o auxílio talvez não cubra a hospedagem.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-csc",
+      "tipo": "internacional",
+      "titulo": "CSC · Chinese Government Scholarship",
+      "cargo": "Mestrado · ingresso 2027",
+      "status": "previsto",
+      "pais": "China",
+      "prazo": "2027-01-31",
+      "prazo_label": "Primeiro prazo achado (CUG, varia por universidade)",
+      "criterios": { "semTaxa": null, "bolsa100": true, "auxilio": true, "duolingo": null },
+      "beneficio": "Mensalidade integral, alojamento ou subsídio, seguro-saúde e auxílio de CNY 3.000 por mês no mestrado.",
+      "teste": "Varia por universidade. Duolingo: confirmar caso a caso.",
+      "link": "https://www.mastersportal.com/scholarships/2349/china-university-of-geosciences-chinese-government-scholarship.html",
+      "fonte": "Masterportal; Scholarship Union (CAU até 28/02/2027)",
+      "nota": "Os prazos ficam entre janeiro e abril de 2027, definidos por cada universidade. Muitas cobram taxa de inscrição, então pode falhar no critério de taxa zero.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-humanresponse",
+      "tipo": "internacional",
+      "titulo": "HumanResponse · Erasmus Mundus em Ação Humanitária",
+      "cargo": "Próxima turma",
+      "status": "previsto",
+      "pais": "Consórcio europeu",
+      "criterios": { "semTaxa": null, "bolsa100": true, "auxilio": null, "duolingo": true },
+      "beneficio": "Bolsa Erasmus Mundus. Termos de taxa e auxílio não conferidos.",
+      "teste": "Duolingo aceito, com nota mínima 135 no geral.",
+      "link": "https://www.scholarshiptab.com/scholarships/erasmus-mundus-human-response-scholarship-2027",
+      "fonte": "ScholarshipTab",
+      "nota": "O prazo do ciclo anterior foi 09/01/2026. O de 2027 ainda não foi divulgado, mas costuma cair em janeiro.",
+      "adicionado": "2026-11-27"
+    },
+    {
+      "id": "i-emhrpp",
+      "tipo": "internacional",
+      "titulo": "EMHRPP · Erasmus Mundus em Políticas e Prática de Direitos Humanos",
+      "cargo": "Turma 2027",
+      "status": "previsto",
+      "pais": "Consórcio europeu",
+      "criterios": { "semTaxa": null, "bolsa100": null, "auxilio": null, "duolingo": null },
+      "beneficio": "Uma fonte descreve o financiamento como parcial. Confirme no site oficial.",
+      "teste": "A fonte cita comprovante de inglês. Duolingo: confirmar.",
+      "link": "https://www.scholarshipsads.com/erasmus-mundus-emhrpp-scholarship-europe",
+      "fonte": "ScholarshipsAds",
+      "nota": "Atenção: pede pelo menos 2 anos de experiência prática em direitos humanos. Provavelmente não é elegível agora.",
+      "adicionado": "2026-11-27"
+    }
+  ]
+}
+</script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- utilitários ---------- */
+function h(tag, attrs){
+  var e=document.createElement(tag), i, k, v;
+  if(attrs){ for(k in attrs){ v=attrs[k]; if(v==null||v===false) continue;
+    if(k==='class') e.className=Array.isArray(v)?v.filter(Boolean).join(' '):v;
+    else if(k==='style') e.style.cssText=v;
+    else if(k.slice(0,2)==='on') e.addEventListener(k.slice(2),v);
+    else if(k==='value'||k==='checked'||k==='selected'||k==='disabled') e[k]=v;
+    else if(v===true) e.setAttribute(k,'');
+    else e.setAttribute(k,String(v));
+  }}
+  for(i=2;i<arguments.length;i++) add(e,arguments[i]);
+  return e;
+}
+function add(e,c){
+  if(c==null||c===false) return;
+  if(Array.isArray(c)){ c.forEach(function(x){add(e,x);}); return; }
+  e.appendChild(c.nodeType?c:document.createTextNode(String(c)));
+}
+var pad=function(n){return String(n).padStart(2,'0');};
+var ymd=function(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+var parse=function(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]);};
+var addDays=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x;};
+var wdIdx=function(d){return (d.getDay()+6)%7;};
+var monday=function(d){return addDays(d,-wdIdx(d));};
+var todayStr=function(){return ymd(new Date());};
+var daysBetween=function(a,b){var x=a.split('-').map(Number),y=b.split('-').map(Number);return Math.round((Date.UTC(y[0],y[1]-1,y[2])-Date.UTC(x[0],x[1]-1,x[2]))/864e5);};
+var toMin=function(t){var p=String(t||'0:0').split(':').map(Number);return p[0]*60+(p[1]||0);};
+var fromMin=function(m){return pad(Math.floor(m/60))+':'+pad(m%60);};
+var DIAS=['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'];
+var MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+var fmtDM=function(s){var d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1);};
+var fmtDMY=function(s){var d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();};
+var uid=function(){return 'x'+Math.random().toString(36).slice(2,9);};
+var safeHref=function(u){return /^https:\/\//i.test(u||'')?u:null;};
+function longDate(s){var d=parse(s);return DIAS[wdIdx(d)]+', '+d.getDate()+' de '+MESES[d.getMonth()];}
+
+/* ---------- categorias ---------- */
+var CAT={
+  acordar:{n:'Acordar',bg:'#6b2a07',fg:'#fff'},
+  academia:{n:'Academia',bg:'#9db8cf',fg:'#1f2d3a'},
+  cafe:{n:'Refeição (café)',bg:'#d9cfbb',fg:'#3a342a'},
+  casa:{n:'Casa',bg:'#e6e2d8',fg:'#4a453d'},
+  mestrado:{n:'Aplicações de mestrado',bg:'#8e2a33',fg:'#fff'},
+  pesquisa:{n:'Projeto de pesquisa',bg:'#6e1e3b',fg:'#fff'},
+  almoco:{n:'Almoço',bg:'#d47a0f',fg:'#fff'},
+  janela:{n:'Janela de aulas de inglês',bg:'transparent',fg:'#2f6f73'},
+  aula:{n:'Aula de inglês',bg:'#2f6f73',fg:'#fff'},
+  dpe:{n:'Estudo DPE-PB',bg:'#3d4020',fg:'#fff'},
+  revisao:{n:'Revisão DPE',bg:'#5c6b3a',fg:'#fff'},
+  jantar:{n:'Jantar',bg:'#f1ebb5',fg:'#4a4420'},
+  evento:{n:'Evento',bg:'#b5532c',fg:'#fff'},
+  outro:{n:'Outro',bg:'#8b8579',fg:'#fff'}
+};
+var CAT_SELECT=['acordar','academia','cafe','casa','mestrado','pesquisa','almoco','janela','dpe','revisao','jantar','outro'].map(function(k){return [k,CAT[k].n];});
+
+/* ---------- estado ---------- */
+var LS_KEY='painel-ana-v1', storageOk=true;
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){storageOk=false;}
+
+function defTpl(){
+  var D=function(cat,title,s,e,days){return {id:uid(),cat:cat,title:title,start:s,end:e,days:days};};
+  var wk=[0,1,2,3,4], mwf=[0,2,4], tt=[1,3];
+  return [
+    D('acordar','Acordar','06:30','07:00',wk),
+    D('academia','Academia','07:00','08:30',wk),
+    D('cafe','Café da manhã','08:30','09:30',wk),
+    D('casa','Arrumar a casa','09:30','10:00',wk),
+    D('mestrado','Aplicações de mestrado','10:00','11:00',mwf),
+    D('pesquisa','Projeto de pesquisa','10:00','11:00',tt),
+    D('almoco','Almoço','11:00','12:00',wk),
+    D('janela','Janela de aulas de inglês','12:00','14:00',wk),
+    D('mestrado','Aplicações de mestrado','14:00','15:00',mwf),
+    D('pesquisa','Projeto de pesquisa','14:00','15:00',tt),
+    D('dpe','Estudar DPE-PB','15:00','17:00',wk),
+    D('jantar','Jantar','17:00','18:00',wk),
+    D('janela','Janela de aulas de inglês','18:00','22:00',wk),
+    D('revisao','Revisão semanal DPE','09:00','11:00',[5])
+  ];
+}
+function defaults(){
+  return {
+    v:1,
+    cfg:{
+      prova:'2027-02-28',inicio:'2026-11-03',recessoIni:'2026-12-21',recessoFim:'2027-01-03',faseRevisao:'2027-02-08',
+      materias:['Português','Adm. Pública','Constitucional','Administrativo','Legislação DP','Consumidor','Dir. Humanos','Grupos vulneráveis'],
+      semana:['Português','Adm. Pública','Constitucional','Administrativo','Legislação DP'],
+      sexta:{'2026-11-27':'Legislação DP','2026-12-04':'Consumidor','2026-12-11':'Consumidor','2026-12-18':'Dir. Humanos','2027-01-08':'Dir. Humanos','2027-01-15':'Dir. Humanos','2027-01-22':'Grupos vulneráveis','2027-01-29':'Grupos vulneráveis','2027-02-05':'Grupos vulneráveis'}
+    },
+    tpl:defTpl(), lessons:[], events:[], done:{}, dpeOver:{}, seen:[], saved:{}, hidden:{}, fnotes:{},
+    custom:{concursos:[],mestrados:[]}
+  };
+}
+function load(){
+  var d=defaults(), raw=null;
+  try{raw=localStorage.getItem(LS_KEY);}catch(e){}
+  if(raw){ try{ var p=JSON.parse(raw);
+    Object.keys(d).forEach(function(k){
+      if(p[k]===undefined) return;
+      if(k==='cfg') d.cfg=Object.assign({},d.cfg,p.cfg);
+      else if(k==='custom') d.custom=Object.assign({},d.custom,p.custom);
+      else d[k]=p[k];
+    });
+  }catch(e){} }
+  return d;
+}
+var S=load();
+var saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(LS_KEY,JSON.stringify(S));setSv('Salvo neste navegador');}
+    catch(e){setSv('Não foi possível salvar');}
+  },150);
+}
+function setSv(t){var e=document.getElementById('sv');if(e)e.textContent=storageOk?t:'Sem armazenamento: não salva';}
+
+var FEEDS={updated:'',concursos:[],mestrados:[]};
+try{FEEDS=JSON.parse(document.getElementById('feeds-embedded').textContent);}catch(e){}
+
+var ui={tab:'hoje',day:todayStr(),week:ymd(monday(new Date())),mest:'internacional',fc:'todos',fm:'todos',strict:false,showHidden:false};
+
+/* ---------- DPE: matéria do dia ---------- */
+function subjectDefault(ds){
+  var c=S.cfg, wd=wdIdx(parse(ds));
+  if(wd>4||ds<c.inicio||ds>c.prova) return null;
+  if(ds>=c.recessoIni&&ds<=c.recessoFim) return 'Recesso';
+  if(ds>=c.faseRevisao) return 'Revisão geral';
+  if(wd===4&&c.sexta&&c.sexta[ds]) return c.sexta[ds];
+  return c.semana[wd]||null;
+}
+function subjectFor(ds){ var o=S.dpeOver[ds]; if(o&&o.subj) return o.subj; return subjectDefault(ds); }
+function weekSubjects(ds){
+  var m=monday(parse(ds)), out=[];
+  for(var i=0;i<5;i++){ var s=subjectFor(ymd(addDays(m,i))); if(s&&s!=='Recesso'&&s!=='Folga'&&out.indexOf(s)<0) out.push(s); }
+  return out.length?out:['—'];
+}
+
+/* ---------- itens do dia ---------- */
+function lessonOn(l,ds){
+  if(l.recur==='once') return l.date===ds;
+  if(wdIdx(parse(ds))!==l.weekday) return false;
+  if(l.from&&ds<l.from) return false;
+  if((l.skip||[]).indexOf(ds)>=0) return false;
+  return true;
+}
+function itemsFor(ds){
+  var wd=wdIdx(parse(ds)), out=[];
+  S.tpl.forEach(function(b){
+    if(b.days.indexOf(wd)<0||(b.skip||[]).indexOf(ds)>=0) return;
+    var it={kind:'tpl',id:b.id,cat:b.cat,title:b.title,sub:'',start:b.start,end:b.end,ref:b,key:'t:'+b.id+'@'+ds};
+    if(b.cat==='dpe'){
+      var s=subjectFor(ds); if(!s) return;
+      it.title='DPE-PB · '+s; it.subj=s; it.key='dpe@'+ds;
+      var t=(S.dpeOver[ds]||{}).topic; if(t) it.sub=t;
+    }
+    if(b.cat==='revisao') it.sub='Matérias da semana: '+weekSubjects(ds).join(', ');
+    out.push(it);
+  });
+  S.lessons.forEach(function(l){ if(lessonOn(l,ds)) out.push({kind:'lesson',id:l.id,cat:'aula',title:l.student||'Aula',sub:[l.level,l.book,l.track].filter(Boolean).join(' · '),start:l.start,end:l.end,ref:l,key:'l:'+l.id+'@'+ds}); });
+  S.events.forEach(function(e){
+    if(e.date!==ds) return;
+    var st=e.start||'', en=e.end||(st?fromMin(Math.min(toMin(st)+60,1439)):'');
+    out.push({kind:'event',id:e.id,cat:'evento',title:e.title,sub:e.notes||'',start:st||'00:00',end:en||'00:00',allDay:!st,ref:e,key:'e:'+e.id});
+  });
+  out.sort(function(a,b){return toMin(a.start)-toMin(b.start)||toMin(a.end)-toMin(b.end);});
+  return out;
+}
+function toggleDone(key){ if(S.done[key]) delete S.done[key]; else S.done[key]=1; save(); render(); }
+
+/* ---------- modal ---------- */
+function fieldEl(f,val){
+  var id='f_'+f.k+'_'+uid(), input, extra=null;
+  if(f.type==='select'){
+    input=h('select',{id:id}); f.options.forEach(function(o){ input.appendChild(h('option',{value:o[0],selected:String(o[0])===String(val)},o[1])); });
+  } else if(f.type==='textarea'){
+    input=h('textarea',{id:id,rows:f.rows||3,placeholder:f.ph||''}); input.value=val==null?'':val;
+  } else if(f.type==='days'){
+    input=h('div',{class:'days'}); DIAS.forEach(function(n,i){ input.appendChild(h('label',{class:'daychip'},h('input',{type:'checkbox',value:i,checked:(val||[]).indexOf(i)>=0}),n.slice(0,3))); });
+  } else {
+    input=h('input',{id:id,type:f.type||'text',placeholder:f.ph||'',list:f.datalist?id+'_l':null}); input.value=val==null?'':val;
+    if(f.datalist){ extra=h('datalist',{id:id+'_l'}); f.datalist.forEach(function(x){extra.appendChild(h('option',{value:x}));}); }
+  }
+  return {wrap:h('div',{class:'fld'},h('label',{for:id},f.label),input,extra,f.hint?h('div',{class:'hint',style:'margin:2px 0 0'},f.hint):null),input:input};
+}
+function modal(o){
+  var back=h('div',{class:'mback'}), form=h('form',{class:'modal',novalidate:true}), inputs={};
+  function close(){ back.remove(); document.removeEventListener('keydown',onKey); }
+  function onKey(e){ if(e.key==='Escape') close(); }
+  document.addEventListener('keydown',onKey);
+  back.addEventListener('mousedown',function(e){ if(e.target===back) close(); });
+  form.appendChild(h('h3',null,o.title));
+  if(o.intro) form.appendChild(h('p',{class:'hint'},o.intro));
+  var pair=null;
+  o.fields.forEach(function(f){
+    var r=fieldEl(f,o.values?o.values[f.k]:undefined); inputs[f.k]=r.input;
+    if(f.half){ if(!pair){pair=h('div',{class:'two'});form.appendChild(pair);} pair.appendChild(r.wrap); if(pair.children.length===2) pair=null; }
+    else { pair=null; form.appendChild(r.wrap); }
+  });
+  var err=h('div',{class:'err'}), bar=h('div',{class:'mbar'});
+  (o.extra||[]).forEach(function(x){
+    var armed=false, b=h('button',{type:'button',class:'btn ghost sm'+(x.danger?' danger':'')},x.label);
+    b.addEventListener('click',function(){
+      if(x.confirm&&!armed){armed=true;b.textContent='Confirmar: '+x.label.toLowerCase();return;}
+      close(); x.fn();
+    });
+    bar.appendChild(b);
+  });
+  bar.appendChild(h('span',{class:'sp'}));
+  bar.appendChild(h('button',{type:'button',class:'btn ghost',onclick:close},'Cancelar'));
+  bar.appendChild(h('button',{type:'submit',class:'btn primary'},o.saveLabel||'Salvar'));
+  form.appendChild(err); form.appendChild(bar);
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); var v={};
+    for(var i=0;i<o.fields.length;i++){
+      var f=o.fields[i], inp=inputs[f.k], x;
+      if(f.type==='days') x=[].slice.call(inp.querySelectorAll('input:checked')).map(function(c){return +c.value;});
+      else x=inp.value.trim();
+      if(f.req&&(x===''||(Array.isArray(x)&&!x.length))){ err.textContent='Preencha: '+f.label; return; }
+      v[f.k]=x;
+    }
+    if(o.onSave(v)===false) return;
+    close();
+  });
+  back.appendChild(form); document.body.appendChild(back);
+  var first=form.querySelector('input,select,textarea'); if(first) setTimeout(function(){first.focus();},0);
+}
+
+/* ---------- editores ---------- */
+function editTpl(b,ds){
+  var isNew=!b; b=b||{id:uid(),cat:'outro',title:'',start:'09:00',end:'10:00',days:[0,1,2,3,4]};
+  var extra=[];
+  if(!isNew){
+    if(ds) extra.push({label:'Ocultar só em '+fmtDM(ds),fn:function(){ b.skip=(b.skip||[]).concat(ds); save(); render(); }});
+    extra.push({label:'Excluir bloco',danger:true,confirm:true,fn:function(){ S.tpl=S.tpl.filter(function(x){return x.id!==b.id;}); save(); render(); }});
+  }
+  modal({title:isNew?'Novo bloco da rotina':'Editar bloco da rotina',intro:'Vale para todos os dias marcados, toda semana.',
+    values:b,
+    fields:[
+      {k:'title',label:'Nome',req:true},
+      {k:'cat',label:'Tipo (define a cor)',type:'select',options:CAT_SELECT},
+      {k:'start',label:'Início',type:'time',req:true,half:true},
+      {k:'end',label:'Fim',type:'time',req:true,half:true},
+      {k:'days',label:'Dias da semana',type:'days',req:true}
+    ],extra:extra,
+    onSave:function(v){
+      if(toMin(v.end)<=toMin(v.start)){ return false; }
+      Object.assign(b,{title:v.title,cat:v.cat,start:v.start,end:v.end,days:v.days});
+      if(isNew) S.tpl.push(b); save(); render();
+    }});
+}
+function openDpe(ds){
+  var cur=S.dpeOver[ds]||{}, subj=subjectFor(ds)||'';
+  var opts=S.cfg.materias.concat(['Revisão geral','Folga','Recesso']).map(function(m){return [m,m];});
+  var dpeBlock=S.tpl.filter(function(b){return b.cat==='dpe';})[0];
+  var extra=[];
+  if(cur.subj||cur.topic) extra.push({label:'Voltar ao padrão',fn:function(){ delete S.dpeOver[ds]; save(); render(); }});
+  if(dpeBlock) extra.push({label:'Editar horário…',fn:function(){ editTpl(dpeBlock,ds); }});
+  modal({title:'Estudo DPE-PB · '+fmtDM(ds),intro:'A mudança vale só para este dia. O padrão vem dos Ajustes.',
+    values:{subj:subj,topic:cur.topic||''},
+    fields:[{k:'subj',label:'Matéria',type:'select',options:opts},{k:'topic',label:'Tópico (opcional)',ph:'Ex.: crase, art. 5º…'}],
+    extra:extra,
+    onSave:function(v){
+      if(v.subj===subjectDefault(ds)&&!v.topic) delete S.dpeOver[ds]; else S.dpeOver[ds]={subj:v.subj,topic:v.topic};
+      save(); render();
+    }});
+}
+var NIVEIS=['A1','A2','B1','B2','C1','C2','Kids','Teens'];
+function editLesson(l,pre){
+  var isNew=!l; pre=pre||{};
+  l=l||{id:uid(),student:'',level:'',book:'',track:'',recur:'weekly',weekday:pre.weekday!=null?pre.weekday:0,date:pre.date||todayStr(),start:pre.start||'18:00',end:pre.end||'19:00',notes:''};
+  var extra=[];
+  if(!isNew){
+    if(l.recur==='weekly'&&pre.ds) extra.push({label:'Cancelar só em '+fmtDM(pre.ds),fn:function(){ l.skip=(l.skip||[]).concat(pre.ds); save(); render(); }});
+    extra.push({label:'Excluir aula',danger:true,confirm:true,fn:function(){ S.lessons=S.lessons.filter(function(x){return x.id!==l.id;}); save(); render(); }});
+    if(pre.ds){ var k='l:'+l.id+'@'+pre.ds; extra.unshift({label:S.done[k]?'Desmarcar como dada':'Marcar como dada',fn:function(){ toggleDone(k); }}); }
+  }
+  modal({title:isNew?'Nova aula de inglês':'Editar aula',
+    values:l,
+    fields:[
+      {k:'student',label:'Aluno(a)',req:true},
+      {k:'level',label:'Nível de inglês',datalist:NIVEIS,half:true,ph:'B1, Pre-Intermediate…'},
+      {k:'book',label:'Livro',half:true,ph:'Ex.: Headway 5th ed.'},
+      {k:'track',label:'Trilha / unidade',ph:'Ex.: Business, Unit 4'},
+      {k:'recur',label:'Repetição',type:'select',options:[['weekly','Toda semana'],['once','Só uma vez']],half:true},
+      {k:'weekday',label:'Dia (se semanal)',type:'select',options:DIAS.map(function(n,i){return [i,n];}),half:true},
+      {k:'date',label:'Data (se for uma vez só)',type:'date'},
+      {k:'start',label:'Início',type:'time',req:true,half:true},
+      {k:'end',label:'Fim',type:'time',req:true,half:true},
+      {k:'notes',label:'Anotações',type:'textarea'}
+    ],extra:extra,
+    onSave:function(v){
+      if(toMin(v.end)<=toMin(v.start)) return false;
+      if(v.recur==='once'&&!v.date) return false;
+      Object.assign(l,{student:v.student,level:v.level,book:v.book,track:v.track,recur:v.recur,weekday:+v.weekday,date:v.date,start:v.start,end:v.end,notes:v.notes});
+      if(isNew&&l.recur==='weekly'&&!l.from) l.from=todayStr();
+      if(isNew) S.lessons.push(l); save(); render();
+    }});
+}
+function editEvent(e,defDate){
+  var isNew=!e; e=e||{id:uid(),title:'',date:defDate||todayStr(),start:'',end:'',notes:''};
+  modal({title:isNew?'Novo evento':'Editar evento',values:e,
+    fields:[
+      {k:'title',label:'O que é',req:true},
+      {k:'date',label:'Data',type:'date',req:true},
+      {k:'start',label:'Início (vazio = dia todo)',type:'time',half:true},
+      {k:'end',label:'Fim',type:'time',half:true},
+      {k:'notes',label:'Anotações',type:'textarea'}
+    ],
+    extra:isNew?[]:[{label:'Excluir',danger:true,confirm:true,fn:function(){ S.events=S.events.filter(function(x){return x.id!==e.id;}); save(); render(); }}],
+    onSave:function(v){
+      if(v.start&&v.end&&toMin(v.end)<=toMin(v.start)) return false;
+      Object.assign(e,{title:v.title,date:v.date,start:v.start,end:v.end,notes:v.notes});
+      if(isNew) S.events.push(e); save(); render();
+    }});
+}
+function openItem(it,ds){
+  if(it.kind==='lesson') editLesson(it.ref,{ds:ds});
+  else if(it.kind==='event') editEvent(it.ref);
+  else if(it.cat==='dpe') openDpe(ds);
+  else if(it.cat==='janela') editLesson(null,{weekday:wdIdx(parse(ds)),start:it.start,end:fromMin(Math.min(toMin(it.start)+60,toMin(it.end)))});
+  else editTpl(it.ref,ds);
+}
+
+/* ---------- feeds ---------- */
+var STAT={aberto:['Aberto','#2e7d4f'],'em-breve':['Em breve','#b7791f'],previsto:['Previsto','#6b6258'],verificar:['Verificar prazo','#8a5a9c'],inscrita:['Candidatura enviada','#2f6f73'],encerrado:['Encerrado','#9a9188']};
+var STAT_ORDER=['aberto','em-breve','inscrita','verificar','previsto','encerrado'];
+function feedAll(kind){
+  var base=(FEEDS[kind]||[]).map(function(x){return x;});
+  var cu=(S.custom[kind]||[]).map(function(x){return Object.assign({custom:true},x);});
+  return base.concat(cu);
+}
+function recentNew(it){ return !it.custom&&it.adicionado&&daysBetween(it.adicionado,todayStr())<=3&&S.seen.indexOf(it.id)<0; }
+function countdown(iso){
+  var n=daysBetween(todayStr(),iso);
+  if(n<0) return {t:'há '+(-n)+(n===-1?' dia':' dias'),c:'past'};
+  if(n===0) return {t:'hoje',c:'urgent'};
+  if(n===1) return {t:'amanhã',c:'urgent'};
+  return {t:'faltam '+n+' dias',c:n<=7?'urgent':(n<=21?'soon':'')};
+}
+function sortFeed(a,b){
+  var sa=STAT_ORDER.indexOf(a.status), sb=STAT_ORDER.indexOf(b.status);
+  if(sa!==sb) return sa-sb;
+  var da=a.prazo||'9999', db=b.prazo||'9999';
+  return da<db?-1:da>db?1:0;
+}
+function crit(label,v,hint){
+  return h('span',{class:'cr '+(v===true?'y':v===false?'n':''),title:hint||''},(v===true?'✓ ':v===false?'✗ ':'? ')+label);
+}
+function feedCard(it,kind,isNewPill){
+  var st=STAT[it.status]||STAT.previsto, c=it.prazo?countdown(it.prazo):null;
+  var old=it.status==='encerrado';
+  var card=h('div',{class:['card','fc',old&&'old']});
+  var top=h('div',{class:'top2'},h('span',{class:'pill',style:'--c:'+st[1]},st[0]));
+  if(isNewPill) top.appendChild(h('span',{class:'pill novo'},'novo'));
+  if(it.prazo&&it.status!=='encerrado') top.appendChild(h('span',{class:'cdn '+(c.c||'')},(it.prazo_label||'Prazo')+' '+fmtDM(it.prazo)+' · '+c.t));
+  card.appendChild(top);
+  card.appendChild(h('h4',null,it.titulo));
+  var sub=[it.cargo,it.orgao].filter(Boolean).join(' · '); if(sub) card.appendChild(h('div',{class:'sb'},sub));
+  var dl=h('dl',{class:'meta'});
+  function m(k,v){ if(v) dl.append(h('dt',null,k),h('dd',null,v)); }
+  m('Nível',it.nivel); m('Vagas',it.vagas); m('Salário',it.salario); m('Banca',it.banca); m('Local',it.local||it.pais);
+  if(it.status==='encerrado'&&it.prazo) m(it.prazo_label||'Prazo',fmtDMY(it.prazo));
+  else if(it.inicio&&it.prazo) m('Inscrições',fmtDMY(it.inicio)+' a '+fmtDMY(it.prazo));
+  else if(it.inicio) m('Inscrições a partir de',fmtDMY(it.inicio));
+  else if(it.prazo&&it.status!=='encerrado') m(it.prazo_label||'Data',fmtDMY(it.prazo));
+  if(it.prova) m('Prova',fmtDMY(it.prova));
+  m('TAF',it.taf); m('Bolsa e auxílio',it.beneficio); m('Teste de inglês',it.teste);
+  if(dl.children.length) card.appendChild(dl);
+  if(it.criterios){
+    var q=it.criterios;
+    card.appendChild(h('div',{class:'crit'},crit('Sem taxa',q.semTaxa),crit('Bolsa 100%',q.bolsa100),crit('Auxílio mensal',q.auxilio),crit('Aceita Duolingo',q.duolingo)));
+  }
+  if(it.nota) card.appendChild(h('div',{class:'nt'},it.nota));
+  var foot=h('div',{class:'fcf'});
+  var href=safeHref(it.link);
+  if(href) foot.appendChild(h('a',{class:'btn sm',href:href,target:'_blank',rel:'noopener noreferrer'},'Abrir fonte ↗'));
+  foot.appendChild(h('button',{class:'star'+(S.saved[it.id]?' on':''),title:'Salvar nos favoritos',onclick:function(){ if(S.saved[it.id]) delete S.saved[it.id]; else S.saved[it.id]=1; save(); render(); }},S.saved[it.id]?'★':'☆'));
+  var note=h('input',{type:'text',placeholder:'Minha anotação…',value:S.fnotes[it.id]||''});
+  note.addEventListener('change',function(){ if(note.value.trim()) S.fnotes[it.id]=note.value.trim(); else delete S.fnotes[it.id]; save(); });
+  foot.appendChild(note);
+  if(it.custom){
+    foot.appendChild(h('button',{class:'btn sm ghost',onclick:function(){ editFeedItem(kind,it); }},'Editar'));
+  } else {
+    foot.appendChild(h('button',{class:'btn sm ghost',onclick:function(){ if(S.hidden[it.id]) delete S.hidden[it.id]; else S.hidden[it.id]=1; save(); render(); }},S.hidden[it.id]?'Mostrar':'Ocultar'));
+  }
+  card.appendChild(foot);
+  return card;
+}
+function editFeedItem(kind,it){
+  var isNew=!it; it=it||{id:uid(),titulo:'',cargo:'',status:'aberto',prazo:'',prazo_label:'',link:'',nota:'',tipo:ui.mest};
+  var fields=[
+    {k:'titulo',label:'Título',req:true},
+    {k:'cargo',label:'Cargo / programa'},
+    {k:'status',label:'Situação',type:'select',options:STAT_ORDER.map(function(k){return [k,STAT[k][0]];}),half:true},
+    {k:'prazo',label:'Data-chave',type:'date',half:true},
+    {k:'prazo_label',label:'O que é essa data',ph:'Ex.: Inscrições até'},
+    {k:'link',label:'Link (https://…)'},
+    {k:'nota',label:'Observações',type:'textarea'}
+  ];
+  if(kind==='mestrados') fields.splice(2,0,{k:'tipo',label:'Categoria',type:'select',options:[['nacional','Mestrado nacional'],['especializacao','Especialização gratuita'],['internacional','Mestrado internacional']]});
+  modal({title:isNew?'Adicionar à newsletter':'Editar item',values:it,fields:fields,
+    extra:isNew?[]:[{label:'Excluir',danger:true,confirm:true,fn:function(){ S.custom[kind]=S.custom[kind].filter(function(x){return x.id!==it.id;}); save(); render(); }}],
+    onSave:function(v){
+      if(v.link&&!safeHref(v.link)) return false;
+      var o=Object.assign({},it,v); delete o.custom;
+      var arr=S.custom[kind], i=arr.findIndex(function(x){return x.id===o.id;});
+      if(i>=0) arr[i]=o; else arr.push(o);
+      save(); render();
+    }});
+}
+function feedView(kind,list,filterKey){
+  var wrap=h('div'), cur=ui[filterKey];
+  var vis=list.filter(function(it){ return ui.showHidden||!S.hidden[it.id]; });
+  if(kind==='mestrados'&&ui.mest==='internacional'&&ui.strict) vis=vis.filter(function(it){ var q=it.criterios; return !q||(q.semTaxa!==false&&q.bolsa100!==false&&q.auxilio!==false&&q.duolingo!==false); });
+  var counts={todos:vis.length,salvos:vis.filter(function(i){return S.saved[i.id];}).length};
+  STAT_ORDER.forEach(function(k){ counts[k]=vis.filter(function(i){return i.status===k;}).length; });
+  var chips=h('div',{class:'chips'});
+  [['todos','Todos']].concat(STAT_ORDER.map(function(k){return [k,STAT[k][0]];})).concat([['salvos','★ Salvos']]).forEach(function(p){
+    if(p[0]!=='todos'&&!counts[p[0]]) return;
+    chips.appendChild(h('button',{class:'chip'+(cur===p[0]?' on':''),onclick:function(){ ui[filterKey]=p[0]; render(); }},p[1],h('em',null,counts[p[0]])));
+  });
+  wrap.appendChild(chips);
+  var shown=vis.filter(function(it){ return cur==='todos'||(cur==='salvos'?S.saved[it.id]:it.status===cur); }).sort(sortFeed);
+  if(!shown.length) wrap.appendChild(h('div',{class:'empty'},'Nada nesta categoria por enquanto.'));
+  var feed=h('div',{class:'feed'});
+  shown.forEach(function(it){ feed.appendChild(feedCard(it,kind,recentNew(it))); });
+  wrap.appendChild(feed);
+  return wrap;
+}
+function markSeen(list){
+  var ch=false; list.forEach(function(it){ if(S.seen.indexOf(it.id)<0){S.seen.push(it.id);ch=true;} });
+  if(ch) save();
+}
+function badgeCount(kind){ return feedAll(kind).filter(function(it){return recentNew(it)&&it.status!=='encerrado'&&!S.hidden[it.id];}).length; }
+
+/* ---------- views ---------- */
+function agendaRow(it,ds){
+  var c=CAT[it.cat]||CAT.outro, isWin=it.cat==='janela';
+  var clr=isWin?'#2f6f73':(it.cat==='jantar'?'#cdbf5a':c.bg);
+  var cb=null;
+  if(!isWin){ cb=h('input',{type:'checkbox',checked:!!S.done[it.key],title:'Concluir',onclick:function(e){e.stopPropagation();},onchange:function(){toggleDone(it.key);}}); }
+  var tm=it.allDay?'Dia todo':it.start+'–'+it.end;
+  var title=it.title, sub=it.sub;
+  if(isWin){
+    var n=itemsFor(ds).filter(function(x){return x.kind==='lesson'&&toMin(x.start)>=toMin(it.start)&&toMin(x.end)<=toMin(it.end);}).length;
+    sub=n?n+(n===1?' aula cadastrada':' aulas cadastradas'):'Nenhuma aula cadastrada. Toque para adicionar.';
+  }
+  return h('div',{class:['ai',S.done[it.key]&&'done',isWin&&'win'],style:'--c:'+clr,onclick:function(){openItem(it,ds);}},
+    h('div',{class:'tm'},tm),
+    h('div',null,h('div',{class:'tt'},title),sub?h('div',{class:'ss'},sub):null),
+    cb||h('span'));
+}
+function deadlines(maxDays){
+  var out=[], t=todayStr();
+  ['concursos','mestrados'].forEach(function(kind){
+    feedAll(kind).forEach(function(it){
+      if(!it.prazo||it.status==='encerrado'||S.hidden[it.id]) return;
+      var n=daysBetween(t,it.prazo); if(n<0||n>maxDays) return;
+      out.push({date:it.prazo,title:it.titulo,label:it.prazo_label||'Prazo',kind:kind==='concursos'?'Concurso':(it.tipo==='internacional'?'Internacional':it.tipo==='especializacao'?'Especialização':'Mestrado'),tab:kind==='concursos'?'concursos':'mestrados'});
+    });
+  });
+  S.events.forEach(function(e){ var n=daysBetween(t,e.date); if(n>=0&&n<=maxDays) out.push({date:e.date,title:e.title,label:'Evento',kind:'Evento',tab:'aulas'}); });
+  var n2=daysBetween(t,S.cfg.prova); if(n2>=0&&n2<=maxDays) out.push({date:S.cfg.prova,title:'Prova da DPE-PB',label:'Prova',kind:'DPE',tab:'hoje'});
+  out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+  return out;
+}
+function viewHoje(){
+  var ds=ui.day, d=parse(ds), isT=ds===todayStr(), root=h('div');
+  root.appendChild(h('div',{class:'row'},
+    h('div',null,h('div',{class:'sub'},isT?'Hoje':'Dia selecionado'),h('h1',{class:'title'},longDate(ds))),
+    h('span',{class:'sp'}),
+    h('button',{class:'icon',title:'Dia anterior',onclick:function(){ui.day=ymd(addDays(d,-1));render();}},'‹'),
+    h('button',{class:'btn',onclick:function(){ui.day=todayStr();render();}},'Hoje'),
+    h('button',{class:'icon',title:'Próximo dia',onclick:function(){ui.day=ymd(addDays(d,1));render();}},'›')));
+  var g=h('div',{class:'grid2'}), left=h('div',{class:'stack'}), right=h('div',{class:'stack'});
+  /* DPE */
+  var subj=subjectFor(ds), dpe=h('div',{class:'card dpe'}), dk='dpe@'+ds;
+  dpe.appendChild(h('h3',null,'Estudo DPE-PB'));
+  if(subj){
+    var blk=S.tpl.filter(function(b){return b.cat==='dpe'&&b.days.indexOf(wdIdx(d))>=0;})[0];
+    dpe.appendChild(h('div',{class:'big'},subj));
+    dpe.appendChild(h('div',{class:'when'},blk?blk.start+'–'+blk.end:'Horário a definir'));
+    var topic=h('input',{type:'text',placeholder:'Tópico de hoje (opcional)',value:(S.dpeOver[ds]||{}).topic||'',style:'margin-top:12px'});
+    topic.addEventListener('change',function(){ var o=S.dpeOver[ds]||{subj:subj}; o.topic=topic.value.trim(); if(!o.topic&&o.subj===subjectDefault(ds)) delete S.dpeOver[ds]; else S.dpeOver[ds]=o; save(); });
+    dpe.appendChild(topic);
+    dpe.appendChild(h('div',{class:'row',style:'margin-top:12px'},
+      h('button',{class:'btn'+(S.done[dk]?' on':''),onclick:function(){toggleDone(dk);}},S.done[dk]?'✓ Estudo concluído':'Marcar como concluído'),
+      h('button',{class:'btn',onclick:function(){openDpe(ds);}},'Trocar matéria')));
+  } else {
+    var wd=wdIdx(d);
+    dpe.appendChild(h('div',{class:'big'},wd>=5?(wd===5?'Dia de revisão':'Descanso'):'Sem estudo marcado'));
+    dpe.appendChild(h('div',{class:'when'},wd===5?'Revise o que viu na semana: '+weekSubjects(ds).join(', '):'Fora do período de estudo ou fim de semana.'));
+  }
+  var dn=daysBetween(todayStr(),S.cfg.prova), wk=0, m=monday(d);
+  for(var i=0;i<5;i++){ if(S.done['dpe@'+ymd(addDays(m,i))]) wk++; }
+  dpe.appendChild(h('div',{class:'cd'},
+    h('div',null,h('b',null,dn>=0?dn:'—'),h('span',null,'dias para a prova ('+fmtDM(S.cfg.prova)+')')),
+    h('div',null,h('b',null,wk+'/5'),h('span',null,'dias de estudo na semana'))));
+  left.appendChild(dpe);
+  /* agenda */
+  var items=itemsFor(ds), ag=h('div',{class:'ag'});
+  items.forEach(function(it){ ag.appendChild(agendaRow(it,ds)); });
+  var card=h('div',{class:'card'},h('h3',null,'Agenda do dia'),items.length?ag:h('div',{class:'empty'},'Nada marcado. Dia livre.'),
+    h('div',{class:'row',style:'margin-top:14px'},
+      h('button',{class:'btn sm',onclick:function(){editLesson(null,{weekday:wdIdx(d),date:ds});}},'+ Aula'),
+      h('button',{class:'btn sm',onclick:function(){editEvent(null,ds);}},'+ Evento')));
+  left.appendChild(card);
+  /* prazos */
+  var dl=deadlines(45), pc=h('div',{class:'card'},h('h3',null,'Próximos prazos'));
+  if(!dl.length) pc.appendChild(h('div',{class:'empty'},'Nenhum prazo nos próximos 45 dias.'));
+  dl.slice(0,9).forEach(function(x){
+    var c=countdown(x.date);
+    pc.appendChild(h('div',{class:'li',onclick:function(){ui.tab=x.tab;render();}},
+      h('div',{class:'d'},fmtDM(x.date)),
+      h('div',{class:'t'},x.title,h('div',{class:'cdn'},x.kind+' · '+x.label)),
+      h('div',{class:'cdn '+(c.c||'')},c.t)));
+  });
+  right.appendChild(pc);
+  /* newsletters */
+  var nc=badgeCount('concursos'), nm=badgeCount('mestrados');
+  var nl=h('div',{class:'card'},h('h3',null,'Newsletters'),
+    h('div',{class:'li',onclick:function(){ui.tab='concursos';render();}},h('div',{class:'t'},'Concursos'),h('div',{class:'cdn'},nc?nc+' novo'+(nc>1?'s':''):'em dia')),
+    h('div',{class:'li',onclick:function(){ui.tab='mestrados';render();}},h('div',{class:'t'},'Mestrados e bolsas'),h('div',{class:'cdn'},nm?nm+' novo'+(nm>1?'s':''):'em dia')),
+    h('div',{class:'sub',style:'margin-top:8px;font-size:12.5px'},FEEDS.updated?'Última atualização: '+fmtDMY(FEEDS.updated):''));
+  right.appendChild(nl);
+  g.appendChild(left); g.appendChild(right); root.appendChild(g);
+  return root;
+}
+
+var H0=6,H1=23,HPX=44;
+function layout(items){
+  var cluster=[],endMax=-1;
+  function flush(){
+    if(!cluster.length) return;
+    var cols=[]; cluster.forEach(function(it){ var c=0; while(cols[c]!==undefined&&cols[c]>toMin(it.start)) c++; cols[c]=toMin(it.end); it._c=c; });
+    cluster.forEach(function(it){it._n=cols.length;}); cluster=[];
+  }
+  items.forEach(function(it){
+    var s=toMin(it.start), e=toMin(it.end);
+    if(s>=endMax){ flush(); endMax=e; } else endMax=Math.max(endMax,e);
+    cluster.push(it);
+  });
+  flush();
+}
+function blockEl(it,ds){
+  var c=CAT[it.cat]||CAT.outro, s=Math.max(toMin(it.start),H0*60), e=Math.min(toMin(it.end),H1*60);
+  var top=(s-H0*60)*HPX/60, hgt=Math.max(18,(e-s)*HPX/60-2), n=it._n||1, ci=it._c||0;
+  var cls=['blk',it.cat==='janela'&&'win',S.done[it.key]&&'done'];
+  var el=h('div',{class:cls,title:it.title+' · '+it.start+'–'+it.end,style:'top:'+top+'px;height:'+hgt+'px;left:calc('+(ci*100/n)+'% + 2px);width:calc('+(100/n)+'% - 4px);background:'+c.bg+';color:'+c.fg,onclick:function(){openItem(it,ds);}},
+    h('div',{class:'bt'},(S.done[it.key]?'✓ ':'')+it.title),
+    hgt>=32?h('div',{class:'bs'},it.start+'–'+it.end+(it.sub?' · '+it.sub:'')):null);
+  return el;
+}
+function viewSemana(){
+  var ws=parse(ui.week), days=[0,1,2,3,4,5,6].map(function(i){return ymd(addDays(ws,i));}), t=todayStr(), root=h('div');
+  var a=ws, b=addDays(ws,6);
+  var lbl=a.getMonth()===b.getMonth()?a.getDate()+' a '+b.getDate()+' de '+MESES[a.getMonth()]:a.getDate()+' '+MESES[a.getMonth()].slice(0,3)+' a '+b.getDate()+' '+MESES[b.getMonth()].slice(0,3);
+  root.appendChild(h('div',{class:'row'},
+    h('div',null,h('div',{class:'sub'},'Semana'),h('h1',{class:'title'},lbl+' de '+b.getFullYear())),
+    h('span',{class:'sp'}),
+    h('button',{class:'icon',onclick:function(){ui.week=ymd(addDays(ws,-7));render();}},'‹'),
+    h('button',{class:'btn',onclick:function(){ui.week=ymd(monday(new Date()));render();}},'Esta semana'),
+    h('button',{class:'icon',onclick:function(){ui.week=ymd(addDays(ws,7));render();}},'›')));
+  root.appendChild(h('div',{class:'row',style:'margin:14px 0'},
+    h('button',{class:'btn sm',onclick:function(){editLesson(null,{});}},'+ Aula'),
+    h('button',{class:'btn sm',onclick:function(){editEvent(null,days[0]);}},'+ Evento'),
+    h('button',{class:'btn sm',onclick:function(){editTpl(null);}},'+ Bloco da rotina'),
+    h('span',{class:'sub'},'Toque em qualquer bloco para editar. Na faixa tracejada, toque para criar uma aula.')));
+  var grid=h('div',{class:'wgrid'}), bodyH=(H1-H0)*HPX;
+  grid.appendChild(h('div',{class:'wh',style:'cursor:default'}));
+  days.forEach(function(ds,i){
+    var evs=S.events.filter(function(e){return e.date===ds&&!e.start;});
+    var hd=h('div',{class:['wh',ds===t&&'today'],onclick:function(){ui.day=ds;ui.tab='hoje';render();}},h('b',null,DIAS[i]),h('span',null,fmtDM(ds)));
+    evs.forEach(function(e){hd.appendChild(h('span',{class:'ad'},e.title));});
+    grid.appendChild(hd);
+  });
+  var tc=h('div',{class:'wtime',style:'height:'+bodyH+'px'});
+  for(var hr=H0;hr<=H1;hr++){ if(hr>H0) tc.appendChild(h('i',{style:'top:'+((hr-H0)*HPX)+'px'},pad(hr)+':00')); }
+  grid.appendChild(tc);
+  var now=new Date(), nowMin=now.getHours()*60+now.getMinutes();
+  days.forEach(function(ds){
+    var col=h('div',{class:['wcol',ds===t&&'today'],style:'height:'+bodyH+'px'});
+    var items=itemsFor(ds).filter(function(it){return !it.allDay;});
+    var bg=items.filter(function(it){return it.kind==='tpl';}), fg=items.filter(function(it){return it.kind!=='tpl';});
+    layout(bg); layout(fg);
+    bg.forEach(function(it){col.appendChild(blockEl(it,ds));});
+    fg.forEach(function(it){col.appendChild(blockEl(it,ds));});
+    if(ds===t&&nowMin>=H0*60&&nowMin<=H1*60) col.appendChild(h('div',{class:'now',style:'top:'+((nowMin-H0*60)*HPX/60)+'px'}));
+    grid.appendChild(col);
+  });
+  root.appendChild(h('div',{class:'wscroll'},grid));
+  var leg=h('div',{class:'leg'});
+  ['aula','dpe','revisao','mestrado','pesquisa','academia','almoco','jantar','evento'].forEach(function(k){ leg.appendChild(h('span',null,h('i',{style:'background:'+CAT[k].bg}),CAT[k].n)); });
+  root.appendChild(leg);
+  return root;
+}
+
+function viewAulas(){
+  var root=h('div');
+  root.appendChild(h('div',{class:'row'},h('div',null,h('div',{class:'sub'},'Inglês'),h('h1',{class:'title'},'Aulas e eventos')),h('span',{class:'sp'}),
+    h('button',{class:'btn primary',onclick:function(){editLesson(null,{});}},'+ Nova aula'),
+    h('button',{class:'btn',onclick:function(){editEvent(null);}},'+ Novo evento')));
+  var win=S.tpl.filter(function(b){return b.cat==='janela';})[0];
+  root.appendChild(h('p',{class:'sub',style:'margin:8px 0 18px'},'Suas janelas de aula são das 12h às 14h e das 18h às 22h. Cadastre cada aluno com dia, horário, nível, livro e trilha.'));
+  var card=h('div',{class:'card'},h('h3',null,'Aulas cadastradas'));
+  var ls=S.lessons.slice().sort(function(a,b){
+    var da=a.recur==='once'?100:a.weekday, db=b.recur==='once'?100:b.weekday;
+    return da-db||toMin(a.start)-toMin(b.start);
+  });
+  if(!ls.length) card.appendChild(h('div',{class:'empty'},'Ainda sem aulas. Toque em "+ Nova aula" ou clique numa faixa tracejada na Semana.'));
+  else {
+    var tb=h('table',null,h('thead',null,h('tr',null,['Quando','Horário','Aluno(a)','Nível','Livro','Trilha'].map(function(x){return h('th',null,x);}))));
+    var body=h('tbody');
+    ls.forEach(function(l){
+      body.appendChild(h('tr',{class:'clk',onclick:function(){editLesson(l,{});}},
+        h('td',null,l.recur==='once'?fmtDMY(l.date):DIAS[l.weekday]),
+        h('td',null,l.start+'–'+l.end),h('td',null,h('b',null,l.student)),h('td',null,l.level||'—'),h('td',null,l.book||'—'),h('td',null,l.track||'—')));
+    });
+    tb.appendChild(body); card.appendChild(h('div',{class:'tw'},tb));
+    var wk=ls.filter(function(l){return l.recur!=='once';}).reduce(function(s,l){return s+(toMin(l.end)-toMin(l.start));},0);
+    card.appendChild(h('div',{class:'sub',style:'margin-top:10px'},'Carga semanal recorrente: '+(wk/60).toFixed(1).replace('.',',')+' h · '+ls.length+(ls.length===1?' aula':' aulas')));
+  }
+  root.appendChild(card);
+  var t=todayStr(), up=S.events.filter(function(e){return e.date>=t;}).sort(function(a,b){return (a.date+(a.start||''))<(b.date+(b.start||''))?-1:1;});
+  var past=S.events.filter(function(e){return e.date<t;}).length;
+  var ev=h('div',{class:'card',style:'margin-top:18px'},h('h3',null,'Próximos eventos'));
+  if(!up.length) ev.appendChild(h('div',{class:'empty'},'Nenhum evento futuro.'));
+  up.forEach(function(e){
+    var c=countdown(e.date);
+    ev.appendChild(h('div',{class:'li',onclick:function(){editEvent(e);}},h('div',{class:'d'},fmtDM(e.date)),
+      h('div',{class:'t'},e.title,h('div',{class:'cdn'},(e.start?e.start+(e.end?'–'+e.end:''):'Dia todo')+(e.notes?' · '+e.notes:''))),h('div',{class:'cdn '+(c.c||'')},c.t)));
+  });
+  if(past) ev.appendChild(h('div',{class:'sub',style:'margin-top:8px'},past+(past===1?' evento passado guardado.':' eventos passados guardados.')));
+  root.appendChild(ev);
+  return root;
+}
+
+function viewConcursos(){
+  var list=feedAll('concursos'), root=h('div');
+  root.appendChild(h('div',{class:'row'},h('div',null,h('div',{class:'sub'},'Newsletter'),h('h1',{class:'title'},'Concursos')),h('span',{class:'sp'}),
+    h('label',{class:'sw'},h('input',{type:'checkbox',checked:ui.showHidden,onchange:function(e){ui.showHidden=e.target.checked;render();}}),'mostrar ocultos'),
+    h('button',{class:'btn',onclick:function(){editFeedItem('concursos',null);}},'+ Adicionar')));
+  root.appendChild(h('p',{class:'sub',style:'margin:8px 0 0'},'Foco em nível médio e superior mais acessíveis, cargos administrativos e técnicos, e polícias (com TAF em data que dê tempo de treinar). Atualizado em '+(FEEDS.updated?fmtDMY(FEEDS.updated):'—')+'.'));
+  root.appendChild(feedView('concursos',list,'fc'));
+  markSeen(list);
+  return root;
+}
+function viewMestrados(){
+  var all=feedAll('mestrados'), root=h('div');
+  var tabs=[['internacional','Internacionais'],['nacional','Nacionais'],['especializacao','Especializações gratuitas']];
+  root.appendChild(h('div',{class:'row'},h('div',null,h('div',{class:'sub'},'Newsletter'),h('h1',{class:'title'},'Mestrados e bolsas')),h('span',{class:'sp'}),
+    h('label',{class:'sw'},h('input',{type:'checkbox',checked:ui.showHidden,onchange:function(e){ui.showHidden=e.target.checked;render();}}),'mostrar ocultos'),
+    h('button',{class:'btn',onclick:function(){editFeedItem('mestrados',null);}},'+ Adicionar')));
+  var chips=h('div',{class:'chips'});
+  tabs.forEach(function(p){ var n=all.filter(function(i){return i.tipo===p[0]&&i.status!=='encerrado';}).length; chips.appendChild(h('button',{class:'chip'+(ui.mest===p[0]?' on':''),onclick:function(){ui.mest=p[0];ui.fm='todos';render();}},p[1],h('em',null,n))); });
+  root.appendChild(chips);
+  if(ui.mest==='internacional'){
+    root.appendChild(h('p',{class:'note'},'Seus critérios: sem taxa de inscrição, bolsa de 100% e auxílio mensal para viver. Aceitar o Duolingo English Test (o TOEFL fica para 2027). ✓ confirmado, ✗ não cumpre, ? ainda a confirmar.'));
+    root.appendChild(h('label',{class:'sw',style:'margin-bottom:4px'},h('input',{type:'checkbox',checked:ui.strict,onchange:function(e){ui.strict=e.target.checked;render();}}),'esconder quem falha em algum critério (✗)'));
+  } else if(ui.mest==='nacional'){
+    root.appendChild(h('p',{class:'note'},'Programas de pós-graduação em RI, ciência política, políticas públicas e direitos humanos. Confira sempre se o edital aceita o Duolingo como prova de inglês.'));
+  } else {
+    root.appendChild(h('p',{class:'note'},'Especializações gratuitas de IFs e universidades públicas, inclusive EaD e remotas.'));
+  }
+  var list=all.filter(function(i){return i.tipo===ui.mest;});
+  root.appendChild(feedView('mestrados',list,'fm'));
+  markSeen(all);
+  return root;
+}
+
+function viewAjustes(){
+  var root=h('div'), c=S.cfg;
+  root.appendChild(h('div',null,h('div',{class:'sub'},'Configurar'),h('h1',{class:'title'},'Ajustes')));
+  var grid=h('div',{class:'setgrid',style:'margin-top:18px'});
+  /* DPE */
+  var f={};
+  function inp(k,label,type,val){ f[k]=h('input',{type:type||'text',value:val}); return h('div',{class:'fld'},h('label',null,label),f[k]); }
+  var sel=DIAS.slice(0,5).map(function(n,i){
+    var s=h('select'); c.materias.forEach(function(m){s.appendChild(h('option',{value:m,selected:c.semana[i]===m},m));}); f['sem'+i]=s;
+    return h('div',{class:'fld'},h('label',null,n),s);
+  });
+  var mat=h('textarea',{class:'code',rows:6}); mat.value=c.materias.join('\n');
+  var sx=h('textarea',{class:'code',rows:7}); sx.value=Object.keys(c.sexta).sort().map(function(k){return k+' = '+c.sexta[k];}).join('\n');
+  var msg=h('div',{class:'err',style:'color:var(--ok)'});
+  var dpeCard=h('div',{class:'card'},h('h3',null,'Estudo DPE-PB'),
+    h('div',{class:'two'},inp('prova','Data da prova','date',c.prova),inp('inicio','Início dos estudos','date',c.inicio)),
+    h('div',{class:'two'},inp('rIni','Recesso: início','date',c.recessoIni),inp('rFim','Recesso: fim','date',c.recessoFim)),
+    inp('fase','Revisão geral a partir de','date',c.faseRevisao),
+    h('div',{class:'fld'},h('label',null,'Matérias (uma por linha)'),mat),
+    h('div',{class:'sub',style:'margin:2px 0 8px'},'Matéria padrão de cada dia útil'),
+    h('div',{class:'two'},sel.slice(0,2)),h('div',{class:'two'},sel.slice(2,4)),h('div',{class:'two'},sel[4]),
+    h('div',{class:'fld'},h('label',null,'Sextas especiais (data = matéria)'),sx),
+    h('div',{class:'row'},h('button',{class:'btn primary',onclick:function(){
+      var ms=mat.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+      if(!ms.length){msg.textContent='Informe ao menos uma matéria.';msg.style.color='var(--bad)';return;}
+      var sexta={}; sx.value.split('\n').forEach(function(l){ var p=l.split('='); if(p.length>=2&&/^\d{4}-\d{2}-\d{2}$/.test(p[0].trim())) sexta[p[0].trim()]=p.slice(1).join('=').trim(); });
+      c.materias=ms; c.sexta=sexta; c.prova=f.prova.value||c.prova; c.inicio=f.inicio.value||c.inicio; c.recessoIni=f.rIni.value||c.recessoIni; c.recessoFim=f.rFim.value||c.recessoFim; c.faseRevisao=f.fase.value||c.faseRevisao;
+      c.semana=[0,1,2,3,4].map(function(i){var v=f['sem'+i].value; return ms.indexOf(v)>=0?v:ms[0];});
+      save(); msg.style.color='var(--ok)'; msg.textContent='Salvo.'; setTimeout(render,500);
+    }},'Salvar ajustes'),msg));
+  grid.appendChild(dpeCard);
+  /* rotina */
+  var rc=h('div',{class:'card'},h('h3',null,'Rotina semanal'));
+  S.tpl.slice().sort(function(a,b){return toMin(a.start)-toMin(b.start);}).forEach(function(b){
+    var dd=b.days.length===5&&b.days.join()==='0,1,2,3,4'?'Seg a sex':b.days.map(function(i){return DIAS[i].slice(0,3);}).join(', ');
+    rc.appendChild(h('div',{class:'li',onclick:function(){editTpl(b);}},h('div',{class:'d',style:'width:92px'},b.start+'–'+b.end),h('div',{class:'t'},b.title,h('div',{class:'cdn'},dd))));
+  });
+  rc.appendChild(h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn sm',onclick:function(){editTpl(null);}},'+ Bloco')));
+  grid.appendChild(rc);
+  /* backup */
+  var ta=h('textarea',{class:'code',placeholder:'Cole aqui um backup para restaurar…'});
+  var bmsg=h('div',{class:'sub'});
+  var bc=h('div',{class:'card'},h('h3',null,'Backup dos seus dados'),
+    h('p',{class:'sub',style:'margin-top:0'},'Tudo o que você edita fica salvo neste navegador. Para levar a outro aparelho, exporte e cole o texto lá.'),
+    ta,
+    h('div',{class:'row',style:'margin-top:10px'},
+      h('button',{class:'btn',onclick:function(){ta.value=JSON.stringify(S);ta.select();try{document.execCommand('copy');bmsg.textContent='Backup gerado (e copiado, se o navegador permitir).';}catch(e){bmsg.textContent='Backup gerado. Copie o texto acima.';}}},'Exportar'),
+      h('button',{class:'btn',onclick:function(){
+        try{ var p=JSON.parse(ta.value); if(!p||typeof p!=='object'||!p.cfg) throw 0; S=Object.assign(defaults(),p); save(); render(); }
+        catch(e){ bmsg.textContent='Texto inválido: não é um backup deste painel.'; }
+      }},'Importar')),
+    bmsg,
+    h('div',{style:'margin-top:14px'},(function(){ var armed=false, b=h('button',{class:'btn sm danger'},'Restaurar padrão'); b.addEventListener('click',function(){ if(!armed){armed=true;b.textContent='Apaga tudo o que você editou. Clique de novo para confirmar';return;} S=defaults(); save(); render(); }); return b; })()));
+  grid.appendChild(bc);
+  root.appendChild(grid);
+  return root;
+}
+
+/* ---------- render ---------- */
+var TABS=[['hoje','Hoje'],['semana','Semana'],['aulas','Aulas e eventos'],['concursos','Concursos'],['mestrados','Mestrados'],['ajustes','Ajustes']];
+function render(){
+  var y=window.scrollY;
+  var tabs=document.getElementById('tabs'); tabs.textContent='';
+  TABS.forEach(function(t){
+    var b=h('button',{class:'tab'+(ui.tab===t[0]?' on':''),onclick:function(){ui.tab=t[0];render();window.scrollTo(0,0);}},t[1]);
+    var n=t[0]==='concursos'?badgeCount('concursos'):t[0]==='mestrados'?badgeCount('mestrados'):0;
+    if(n&&ui.tab!==t[0]) b.appendChild(h('span',{class:'bdg'},n));
+    tabs.appendChild(b);
+  });
+  var view=document.getElementById('view'); view.textContent='';
+  if(!storageOk) view.appendChild(h('div',{class:'banner'},'Este navegador bloqueou o armazenamento local. Você pode editar, mas as mudanças somem ao recarregar. Use Ajustes > Exportar para guardar um backup.'));
+  var fn={hoje:viewHoje,semana:viewSemana,aulas:viewAulas,concursos:viewConcursos,mestrados:viewMestrados,ajustes:viewAjustes}[ui.tab];
+  view.appendChild(fn());
+  window.scrollTo(0,y);
+}
+render();
+setSv(storageOk?'Salvo neste navegador':'');
+
+/* newsletters mais recentes (arquivo atualizado pela busca diária) */
+try{
+  fetch('feeds.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+    if(j&&j.updated&&j.updated>=FEEDS.updated&&(j.concursos||j.mestrados)){ FEEDS=j; render(); }
+  }).catch(function(){});
+}catch(e){}
+})();
+</script>
+</body>
+</html>
